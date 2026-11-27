@@ -1,0 +1,39 @@
+Name: Build APK
+
+On:
+  Push:
+    Branches: [ main ]
+  Workflow_dispatch:
+
+Jobs:
+  Build:
+    Runs-on: ubuntu-latest
+
+    Steps:
+-	Name: Checkout
+        Uses: actions/checkout@v4
+
+-	Name: Unpack project
+        Run: unzip -q “$(ls MafiaHelper*.zip | head -n1)”
+
+-	Name: Set up JDK 17
+        Uses: actions/setup-java@v4
+        With:
+          Distribution: temurin
+          Java-version: ‘17’
+
+-	Name: Make gradlew executable
+        Working-directory: MafiaHelper
+        Run: chmod +x gradlew
+
+-	Name: Build debug APK
+        Working-directory: MafiaHelper
+        Run: ./gradlew assembleDebug –stacktrace
+
+-	Name: Upload APK
+        Uses: actions/upload-artifact@v4
+        With:
+          Name: MafiaHelper-APK
+          Path: MafiaHelper/app/build/outputs/apk/debug/app-debug.apk
+          If-no-files-found: error
+
